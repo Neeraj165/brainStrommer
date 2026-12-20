@@ -30,6 +30,11 @@ public class ProductController {
         return new ResponseEntity<>(productService.fetchProducts(), HttpStatus.OK);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<ProductResponse>> searchProduct(@RequestParam String keyword) {
+        return new ResponseEntity<>(productService.searchProduct(keyword), HttpStatus.OK);
+    }
+
     @PostMapping()
     public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest product) {
         ProductResponse savedProduct = productService.createProduct(product);
@@ -46,7 +51,8 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return new ResponseEntity<>("product deleted succesfully", HttpStatus.OK);
+        boolean isDeleted = productService.deleteProduct(id);
+        return isDeleted == true ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }

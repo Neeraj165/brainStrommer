@@ -7,6 +7,7 @@ import com.brainstrommer.ecom_app.repository.ProductRepositoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.lang.classfile.instruction.ReturnInstruction;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -35,7 +36,7 @@ public class ProductService {
     }
 
     public List<ProductResponse> fetchProducts() {
-        return productRepositoryService.findAll()
+        return productRepositoryService.findByActiveTrue()
                 .stream().map( product -> {
                     ProductResponse productResponse = new ProductResponse();
                     mapToProductResponse(product,productResponse);
@@ -79,7 +80,21 @@ public class ProductService {
 
     }
 
-    public void deleteProduct(Long id) {
-        productRepositoryService.deleteById(id);
+    public boolean deleteProduct(Long id) {
+        productRepositoryService.findById(id)
+                .map(product -> Boolean.TRUE)
+                .orElse(Boolean.FALSE);
+
+        return false;
+    }
+
+
+    public List<ProductResponse> searchProduct(String keyword) {
+        return productRepositoryService.searchProductByKeyword(keyword)
+                .stream().map(product -> {
+                    ProductResponse productResponse = new ProductResponse();
+                    mapToProductResponse(product,productResponse);
+                    return productResponse;
+                }).collect(Collectors.toList());
     }
 }
