@@ -30,22 +30,39 @@ public class UserService {
 
 
 
-    public void createUser(UserRequest userRequest) {
+    public UserResponse createUser(UserRequest userRequest) {
         User user = mapToUser(userRequest);
         userRepository.save(user);
+        return mapToUserResponse(user);
     }
 
     public Optional<UserResponse> getUserById(Long id) {
         return userRepository.findById(id).map(this::mapToUserResponse);
     }
 
-    public Optional<User> updateUser(Long id, User targetUser) {
-        return userRepository.findById(id).map(sourceUser -> {
-            sourceUser.setFirstName(targetUser.getFirstName());
-            sourceUser.setLastName(targetUser.getLastName());
-            userRepository.save(sourceUser);
-            return sourceUser;
+    public Optional<UserResponse> updateUser(Long id, UserRequest requestUser) {
+        return userRepository.findById(id).map(existingUser -> {
+            updateUserFromRequest(existingUser,requestUser);
+            userRepository.save(existingUser);
+            return mapToUserResponse(existingUser);
         });
+    }
+
+    private void updateUserFromRequest(User existingUser, UserRequest requestuser) {
+        existingUser.setFirstName(requestuser.getFirstName());
+        existingUser.setLastName(requestuser.getLastName());
+        existingUser.setPhone(requestuser.getPhone());
+        existingUser.setEmail(requestuser.getEmail());
+        if(requestuser.getAddress() != null) {
+            Address address = new Address();
+            address.setStreet(requestuser.getAddress().getStreet());
+            address.setCity(requestuser.getAddress().getCity());
+            address.setState(requestuser.getAddress().getState());
+            address.setCountry(requestuser.getAddress().getCountry());
+            address.setZipcode(requestuser.getAddress().getZipcode());
+
+            existingUser.setAddress(address);
+        }
     }
 
     private User mapToUser(UserRequest userRequest) {

@@ -1,7 +1,6 @@
 package com.brainstrommer.ecom_app.controller;
 import com.brainstrommer.ecom_app.dto.UserRequest;
 import com.brainstrommer.ecom_app.dto.UserResponse;
-import com.brainstrommer.ecom_app.model.User;
 import com.brainstrommer.ecom_app.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -23,13 +22,13 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<String> createUser(@RequestBody UserRequest user) {
-        userService.createUser(user);
-        return ResponseEntity.ok("user successfully created !");
+    public ResponseEntity<UserResponse> createUser(@RequestBody UserRequest user) {
+        UserResponse userResponse = userService.createUser(user);
+        return new ResponseEntity<>(userResponse, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
+    public ResponseEntity<?> getUser(@PathVariable Long id) {
 
         return userService.getUserById(id)
                 .map(user1 -> ResponseEntity.ok(user1))
@@ -37,7 +36,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id, @RequestBody User user) {
+    public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody UserRequest user) {
         return userService.updateUser(id, user)
                 .map(user1 -> ResponseEntity.ok(user1))
                 .orElseGet(() -> new ResponseEntity("requested user not exist to update", HttpStatus.NOT_FOUND));
